@@ -119,7 +119,7 @@ def score_core(shoulder, hip, knee, ankle, leg_len, facing_right):
 # Key idea: good squat = torso and knee move in synchronized
 # ============================================================================
 
-def score_coordination(knee_angle, torso_angle):
+def score_coordination(knee_angle, torso_angle, return_range=False):
 
     # SCIENTIFIC BASIS: Maddox, Sievert & Bennett 2020, Journal of Biomechanics
     # Coupling is non-linear: 
@@ -143,7 +143,12 @@ def score_coordination(knee_angle, torso_angle):
     else:
         deviation = min(abs(torso_angle - low), abs(torso_angle - high))
 
-    return max(0, 100 - deviation * (100 / 30))
+    score = max(0, 100 - deviation * (100 / 30))
+
+    if return_range:
+        return score, low, high
+
+    return score
 
 # ============================================================================
 # Standard 4: POSTURE
@@ -176,11 +181,11 @@ def score_posture(shoulder, knee, leg_len, facing_right, knee_angle):
     if diff < low:
         deviation = (low - diff)**0.85 # Power allows the mild deviation is weakened and big deviation is exagerated
         score = max(0, 100 - deviation * 80) # 80 is set by testing which is not too scientific, and backward penalty is bigger because it's more dangerous
-        direction = "BACKWARD"
+        direction = "FORWARD"
     elif diff > high:
         deviation = (diff - high)**0.85
         score = max(0, 100 - deviation * 80)
-        direction = "FORWARD"
+        direction = "BACKWARD"
     else:
         score = 100
         direction = "GOOD"
@@ -306,7 +311,9 @@ with mp_pose.Pose(static_image_mode=True) as pose: # static_image_mode=True: pro
     # Scores
     s1 = score_depth(knee_angle)
     s2 = score_core(shoulder, hip, knee, ankle, leg_len, facing_right)
-    s3 = score_coordination(knee_angle, torso_angle)
+    s3, low, high = score_coordination(
+        knee_angle, torso_angle, return_range=True
+    )
     s4, diff, low, high, posture_dir = score_posture(
         shoulder, knee, leg_len, facing_right, knee_angle
     )
