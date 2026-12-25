@@ -129,7 +129,9 @@ def analyze_squat(file_data: bytes):
     fn["shoulder"] = shoulder  # Original MAIN establishes this same global.
     s1 = fn["score_depth"](knee_angle)
     s2 = fn["score_core"](shoulder, hip, knee, ankle, leg_len, facing_right)
-    s3 = fn["score_coordination"](knee_angle, torso_angle)
+    s3, coord_low, coord_high = fn["score_coordination"](
+        knee_angle, torso_angle, return_range=True
+    )
     s4, diff, low, high, posture_dir = fn["score_posture"](
         shoulder, knee, leg_len, facing_right, knee_angle
     )
@@ -139,7 +141,10 @@ def analyze_squat(file_data: bytes):
     # EXACT original scoring weights and total truncation.
     total = int(s1 * .25 + s2 * .15 + s3 * .20 + s4 * .15 + s5 * .10 + s6 * .15)
     scores = dict(zip(NAMES, [s1, s2, s3, s4, s5, s6]))
-    notes = _existing_feedback(scores, knee_angle, torso_angle, low, high, posture_dir)
+    notes = _existing_feedback(
+        scores, knee_angle, torso_angle,
+        coord_low, coord_high, posture_dir
+    )
 
     # Original skeleton + original on-photo text/colors/positions.
     annotated = img.copy()
