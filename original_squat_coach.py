@@ -297,7 +297,7 @@ with mp_pose.Pose(static_image_mode=True) as pose: # static_image_mode=True: pro
 
     dx = abs(shoulder[0] - hip[0])  # Horizontal displacement
     dy = abs(shoulder[1] - hip[1])  # Vertical displacement
-    torso_angle = math.degrees(math.atan2(dx, dy)) if dy > 0 else 0  # Convert vector ratio into angle using arctangent
+    torso_angle = math.degrees(math.atan2(dx, dy))  # Convert vector ratio into angle using arctangent
 
     # No matter it's a standard or not standard squat, the knee will always be closer to the face than the hip.
     # So determine body orientation (left/right facing) based on the knee-hip ordering.
@@ -311,7 +311,7 @@ with mp_pose.Pose(static_image_mode=True) as pose: # static_image_mode=True: pro
     # Scores
     s1 = score_depth(knee_angle)
     s2 = score_core(shoulder, hip, knee, ankle, leg_len, facing_right)
-    s3, low, high = score_coordination(
+    s3, coord_low, coord_high = score_coordination(
         knee_angle, torso_angle, return_range=True
     )
     s4, diff, low, high, posture_dir = score_posture(
@@ -347,10 +347,10 @@ with mp_pose.Pose(static_image_mode=True) as pose: # static_image_mode=True: pro
         print(" -> Stable torso angle")
 
     elif s3 >= 60:
-        if torso_angle < low:
+        if torso_angle < coord_low:
             print("[OK] Coordination")
             print(" -> Torso too small (lean too upright / backward bias)")
-        elif torso_angle > high:
+        elif torso_angle > coord_high:
             print("[OK] Coordination")
             print(" -> Torso too large (lean too forward)")
         else:
