@@ -121,7 +121,7 @@ def analyze_squat(file_data: bytes):
     knee_angle = fn["calculate_angle"](hip, knee, ankle)
     leg_len = fn["calculate_distance"](knee, ankle)
     dx, dy = abs(shoulder[0] - hip[0]), abs(shoulder[1] - hip[1])
-    torso_angle = math.degrees(math.atan2(dx, dy)) if dy > 0 else 0
+    torso_angle = math.degrees(math.atan2(dx, dy))
     facing_right = knee[0] > hip[0]
     if knee_angle >= 150:
         raise ValueError("Not a squat: please photograph your squat position, not standing upright.")
